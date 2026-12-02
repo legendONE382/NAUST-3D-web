@@ -1,0 +1,24 @@
+# dependencies and build output
+node_modules/
+dist/
+*.local
+
+# logs and caches
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.vite/
+.cache/
+*.tsbuildinfo
+test-results/
+
+# environment and secrets (never commit)
+.env
+.env.*
+!.env.example
+
+# editor and OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
