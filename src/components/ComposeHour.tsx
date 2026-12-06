@@ -148,7 +148,7 @@ export default function ComposeHour({ audio }: { audio: NaustAudio }) {
       className="relative z-30"
       style={{ height: "calc(var(--scene-vh, 1svh) * 360)" }}
     >
-      <div className="scene-frame sticky top-0 h-[100svh] min-h-[560px] w-full overflow-hidden">
+      <div className="scene-frame sticky top-0 h-[100dvh] min-h-[100svh] max-h-[100dvh] w-full overflow-hidden">
         {/* Readability scrims only where text sits. The hall stays visible. */}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[38%] bg-gradient-to-b from-ink/80 via-ink/30 to-transparent" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-ink via-ink/78 to-transparent sm:h-[54%] sm:via-ink/70" />
@@ -158,8 +158,8 @@ export default function ComposeHour({ audio }: { audio: NaustAudio }) {
           <p className="mono mb-3 text-[0.62rem] tracking-[0.32em] text-amber-2 sm:text-[0.66rem]">STEP INSIDE · COMPOSE YOUR HOUR</p>
           <h2
             id="compose-title"
-            className="font-display max-w-[12ch] text-[10.5vw] leading-[0.9] tracking-[-0.02em] text-bone sm:text-[6.4vw] lg:text-[5vw]"
-            style={{ textShadow: "0 2px 30px rgba(10,12,11,0.9)" }}
+            className="font-display max-w-[12ch] leading-[0.9] tracking-[-0.02em] text-bone"
+            style={{ fontSize: "clamp(2.2rem, 10.5vw, 5.5rem)", textShadow: "0 2px 30px rgba(10,12,11,0.9)" }}
           >
             The hall at {fmtHour(hour)}.
           </h2>
@@ -222,17 +222,17 @@ export default function ComposeHour({ audio }: { audio: NaustAudio }) {
                 />
                 {/* sun marker */}
                 <div
-                  className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2"
+                  className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 tap"
                   style={{ left: `${hourPct}%` }}
                 >
                   <div
-                    className="h-3.5 w-3.5 rounded-full"
+                    className="h-6 w-6 rounded-full"
                     style={{
                       background: `rgb(${sol.rgb.join(",")})`,
                       boxShadow: `0 0 18px 4px rgba(${sol.rgb.join(",")},${sol.isNight ? 0.25 : 0.55})`,
                     }}
                   />
-                  <span className="font-display absolute top-5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[1.35rem] leading-none text-bone">
+                  <span className="font-display absolute top-6 left-1/2 -translate-x-1/2 whitespace-nowrap text-[1.25rem] leading-none text-bone">
                     {fmtHour(hour)}
                   </span>
                 </div>
@@ -248,9 +248,9 @@ export default function ComposeHour({ audio }: { audio: NaustAudio }) {
                   aria-valuetext={fmtHour(hour)}
                 />
               </div>
-              <div className="mt-6 hidden justify-between sm:flex">
+              <div className="mt-6 flex flex-wrap justify-between gap-1 text-[0.55rem]">
                 {["05:00", "08:00", "11:00", "14:00", "17:00", "20:00", "23:00"].map((t) => (
-                  <span key={t} className="mono text-[0.58rem] tracking-[0.14em] text-bone-2/70">
+                  <span key={t} className="mono tracking-[0.14em] text-bone-2/70 whitespace-nowrap">
                     {t}
                   </span>
                 ))}
@@ -260,7 +260,7 @@ export default function ComposeHour({ audio }: { audio: NaustAudio }) {
             {/* Season */}
             <fieldset>
               <legend className="mono mb-3 text-[0.62rem] tracking-[0.24em] text-bone-2">MONTH AT 60.4°N</legend>
-              <div className="flex gap-1.5">
+              <div className="flex flex-wrap gap-1.5">
                 {SEASONS.map((s) => (
                   <button
                     key={s.id}
@@ -271,7 +271,7 @@ export default function ComposeHour({ audio }: { audio: NaustAudio }) {
                       audio.ui("tick");
                       track("compose_season", { season: s.id });
                     }}
-                    className={`tap flex flex-1 items-baseline justify-between border px-3.5 py-2.5 text-left transition-colors ${
+                    className={`tap flex flex-1 min-w-[90px] items-baseline justify-between border px-3.5 py-2.5 text-left transition-colors ${
                       season === s.id ? "border-amber text-amber-2" : "border-bone-2/30 text-bone hover:border-bone"
                     }`}
                   >

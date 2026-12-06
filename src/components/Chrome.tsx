@@ -39,6 +39,27 @@ function Icon({ kind }: { kind: "sound" | "soundOff" | "motion" | "motionOff" | 
   );
 }
 
+function TimeDisplay() {
+  const clockRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    let last = -1;
+    return frameLoop.subscribe(() => {
+      const p = motion.smooth;
+      if (p === last) return;
+      last = p;
+      const dayMin = 5 * 60 + 12 + p * (24 * 60 - (5 * 60 + 12) + 3 * 60 + 12);
+      const hh = String(Math.floor(dayMin / 60) % 24).padStart(2, "0");
+      const mm = String(Math.floor(dayMin % 60)).padStart(2, "0");
+      setStyle(clockRef.current, "textContent", `${hh}:${mm}`);
+    });
+  }, []);
+  return (
+    <span ref={clockRef} className="mono text-[0.6rem] tracking-[0.24em] text-bone-2/80" aria-hidden>
+      05:12
+    </span>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 export function TopBar({ audio, input, world }: Props) {
   const s = useStore();
@@ -87,6 +108,14 @@ export function TopBar({ audio, input, world }: Props) {
                 {label}
               </button>
             ))}
+          </div>
+          {/* Mobile nav hint */}
+          <div className="hidden lg:hidden flex items-center gap-2 px-2 py-1 bg-ink/50 border border-ink-3 rounded text-[0.55rem] tracking-[0.2em] text-bone-2/80 uppercase">
+            MENU →
+          </div>
+          {/* Mobile time display */}
+          <div className="lg:hidden ml-2">
+            <TimeDisplay />
           </div>
         </div>
         <div className="flex items-center gap-1 sm:gap-3">

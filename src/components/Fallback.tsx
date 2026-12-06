@@ -47,7 +47,7 @@ export default function Fallback() {
         </svg>
         <div className="relative flex h-full flex-col items-center justify-end px-6 pb-[16vh] text-center">
           <p className="mono mb-4 text-[0.66rem] tracking-[0.3em] text-amber-2">{SCENES[0].kicker}</p>
-          <h1 className="lit font-display text-[12vw] leading-[0.9] sm:text-[7vw]">
+          <h1 className="lit font-display leading-[0.9]" style={{ fontSize: "clamp(2.5rem, 12vw, 6rem)" }}>
             <span>{SCENES[0].title}</span>
           </h1>
           <p className="mt-5 max-w-[46ch] text-[1rem] leading-relaxed text-bone">{SCENES[0].body}</p>
@@ -58,7 +58,7 @@ export default function Fallback() {
         {SCENES.slice(1).map((s) => (
           <section key={s.id} className="flex flex-col gap-4 border-t border-ink-3 pt-8">
             <p className="mono text-[0.64rem] tracking-[0.28em] text-amber-2">{s.kicker}</p>
-            <h2 className="font-display text-[3rem] leading-none text-bone sm:text-[4.4rem]">{s.title}</h2>
+            <h2 className="font-display leading-none text-bone" style={{ fontSize: "clamp(1.8rem, 4vw, 3.5rem)" }}>{s.title}</h2>
             <p className="max-w-[52ch] text-[1rem] leading-[1.65] text-bone-2">{s.body}</p>
             <ul className="mt-2 flex flex-wrap gap-x-8 gap-y-2">
               {s.specs.map((x) => (
@@ -75,9 +75,9 @@ export default function Fallback() {
           <ul className="flex flex-col">
             {LEDGER.map((l) => (
               <li key={l.label} className="border-b border-ink-3 py-4">
-                <div className="flex items-baseline justify-between gap-4">
-                  <span className="font-display text-[1.6rem] text-bone">{l.label}</span>
-                  <span className="mono text-[0.8rem] text-bone">
+                <div className="flex items-baseline justify-between gap-4 flex-wrap">
+                  <span className="font-display text-bone" style={{ fontSize: "clamp(1.3rem, 3vw, 2rem)" }}>{l.label}</span>
+                  <span className="mono text-bone" style={{ fontSize: "clamp(0.7rem, 2vw, 1rem)" }}>
                     {l.price} <span className="text-bone-2">{l.unit}</span>
                   </span>
                 </div>
@@ -92,7 +92,7 @@ export default function Fallback() {
           <ul className="flex flex-col gap-8">
             {VOICES.map((v) => (
               <li key={v.who}>
-                <blockquote className="font-display text-[1.7rem] leading-[1.25] text-bone">“{v.quote}”</blockquote>
+                <blockquote className="font-display text-bone leading-[1.25]" style={{ fontSize: "clamp(1.2rem, 3.5vw, 2rem)" }}>“{v.quote}”</blockquote>
                 <p className="mono mt-3 text-[0.64rem] tracking-[0.16em] text-bone-2">{v.who}</p>
               </li>
             ))}
@@ -101,7 +101,7 @@ export default function Fallback() {
 
         <section className="border-t border-ink-3 pt-8">
           <p className="mono mb-4 text-[0.64rem] tracking-[0.28em] text-amber-2">REQUEST A DATE</p>
-          <h2 className="font-display text-[3rem] leading-none text-bone sm:text-[4.4rem]">Ask for the hour.</h2>
+          <h2 className="font-display leading-none text-bone" style={{ fontSize: "clamp(1.8rem, 4vw, 3.5rem)" }}>Ask for the hour.</h2>
           <p className="mt-4 max-w-[52ch] text-[1rem] leading-[1.65] text-bone-2">
             Email {FACTS.email} or call {FACTS.phone}. Tell us the month; we will tell you when the line crosses the
             middle of the floor.

@@ -101,7 +101,7 @@ export function TheDay({ input, audio }: { input: NaustInput; audio: NaustAudio 
         <div className="grid gap-10 sm:grid-cols-[0.8fr_1.2fr] sm:gap-16">
           <div>
             <p className="mono mb-4 text-[0.66rem] tracking-[0.3em] text-amber-2">ONE DAY · EIGHT CAMERA STUDIES</p>
-            <h2 id="day-title" className="font-display text-[11vw] leading-[0.95] text-bone sm:text-[4.4vw]">
+            <h2 id="day-title" className="font-display leading-[0.95] text-bone" style={{ fontSize: "clamp(2rem, 11vw, 4.5rem)" }}>
               The scrollbar is a day.
             </h2>
             <p className="mt-5 max-w-[42ch] text-[1rem] leading-[1.65] text-bone-2">
@@ -222,7 +222,7 @@ export function Chronicles({ audio }: { audio: NaustAudio }) {
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="mono mb-4 text-[0.66rem] tracking-[0.3em] text-amber-2">ARCHIVE · HELD IN THE LIGHT</p>
-            <h2 id="chronicles-title" className="font-display text-[11vw] leading-[0.95] text-bone sm:text-[4.4vw]">
+            <h2 id="chronicles-title" className="font-display leading-[0.95] text-bone" style={{ fontSize: "clamp(2rem, 11vw, 4.5rem)" }}>
               Recent gatherings.
             </h2>
           </div>
@@ -329,7 +329,7 @@ export function Faq() {
         <div className="grid gap-10 sm:grid-cols-[0.8fr_1.2fr] sm:gap-16">
           <div>
             <p className="mono mb-4 text-[0.66rem] tracking-[0.3em] text-amber-2">QUESTIONS</p>
-            <h2 id="faq-title" className="font-display text-[11vw] leading-[0.95] text-bone sm:text-[4.4vw]">
+            <h2 id="faq-title" className="font-display leading-[0.95] text-bone" style={{ fontSize: "clamp(2rem, 11vw, 4.5rem)" }}>
               Asked, answered.
             </h2>
             <p className="mt-5 max-w-[40ch] text-[1rem] leading-[1.65] text-bone-2">

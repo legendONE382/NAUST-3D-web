@@ -55,12 +55,12 @@ export default function Manifesto() {
 
   return (
     <section ref={sec} id="manifesto" aria-labelledby="manifesto-title" className="relative z-30 bg-ink" style={{ height: "calc(var(--scene-vh, 1svh) * 190)" }}>
-      <div className="scene-frame sticky top-0 flex h-[100svh] min-h-[540px] items-center px-6 sm:px-12">
+      <div className="scene-frame sticky top-0 flex h-[100dvh] min-h-[100svh] max-h-[100dvh] items-center px-6 sm:px-12">
         <div className="mx-auto w-full max-w-6xl">
           <p ref={kickRef} className="mono mb-6 text-[0.62rem] tracking-[0.34em] text-amber-2 sm:text-[0.66rem]" style={{ opacity: 0 }}>
             NAUST · ØYSTESE · WHAT THE BUILDING IS FOR
           </p>
-          <h2 id="manifesto-title" className="font-display text-[13vw] leading-[0.92] tracking-[-0.02em] text-bone sm:text-[8.2vw] lg:text-[6.6vw]">
+          <h2 id="manifesto-title" className="font-display leading-[0.92] tracking-[-0.02em] text-bone" style={{ fontSize: "clamp(2.5rem, 13vw, 7rem)" }}>
             {LINES.map((line, i) => (
               <span key={line} className="reveal-line">
                 <span

@@ -232,7 +232,7 @@ export default function SpacesStudio({ audio, input }: { audio: NaustAudio; inpu
   return (
     <section ref={sec} id="spaces" aria-labelledby="spaces-title" className="relative z-30" style={{ height: "calc(var(--scene-vh, 1svh) * 520)" }}>
       {/* No background: the fixed WebGL canvas behind is the environment. */}
-      <div className="scene-frame sticky top-0 h-[100svh] min-h-[560px] w-full overflow-hidden">
+      <div className="scene-frame sticky top-0 h-[100dvh] min-h-[100svh] max-h-[100dvh] w-full overflow-hidden">
         {/* scrims: text sits left, so only the left edge is darkened */}
         <div className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-r from-ink/85 via-ink/35 to-transparent sm:w-[62%]" />
 
@@ -252,7 +252,7 @@ export default function SpacesStudio({ audio, input }: { audio: NaustAudio; inpu
                 <p className="mono mb-3 text-[0.62rem] tracking-[0.32em] text-amber-2">
                   {sp.n} · {sp.area.toUpperCase()}
                 </p>
-                <h3 className="font-display text-[8.4vw] leading-[0.98] tracking-[-0.015em] text-bone sm:text-[3.4vw] lg:text-[2.9vw]">
+                <h3 className="font-display leading-[0.98] tracking-[-0.015em] text-bone" style={{ fontSize: "clamp(1.8rem, 8.4vw, 3.5rem)" }}>
                   {sp.name}
                 </h3>
                 <p className="mt-4 max-w-[38ch] font-display text-[1.25rem] leading-[1.25] text-amber-2/90 sm:text-[1.5rem]">{sp.tagline}</p>
@@ -274,7 +274,7 @@ export default function SpacesStudio({ audio, input }: { audio: NaustAudio; inpu
           One roof, four rooms
         </h2>
 
-        {/* room rail — right edge */}
+        {/* room rail — right edge (desktop) */}
         <div className="absolute top-1/2 right-5 hidden -translate-y-1/2 flex-col items-end gap-4 sm:right-10 md:flex">
           <div className="relative flex flex-col items-end gap-3">
             <span className="absolute top-0 right-[3px] h-full w-px bg-bone-2/25" />
@@ -302,6 +302,33 @@ export default function SpacesStudio({ audio, input }: { audio: NaustAudio; inpu
           </div>
         </div>
 
+        {/* Mobile room rail — bottom */}
+        <div className="absolute bottom-0 left-0 right-0 md:hidden px-4 pb-4 pt-2">
+          <div className="bg-ink/95 backdrop-blur border-t border-ink-3 rounded-t-lg p-3">
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <span className="mono text-[0.55rem] tracking-[0.2em] text-bone-2">ROOMS</span>
+              <span ref={railFill} className="flex-1 h-px w-px origin-left bg-amber" style={{ transform: "scaleX(0)" }} />
+            </div>
+            <div className="flex gap-1 overflow-x-auto pb-2 -mx-2 px-2 scrollbar-hide">
+              {SPACES.map((sp, i) => (
+                <button
+                  key={sp.id}
+                  type="button"
+                  onClick={() => inspect(sp.id)}
+                  aria-label={`Go to ${sp.name}`}
+                  className={`tap flex-shrink-0 flex flex-col items-center gap-1 px-3 py-2 border rounded transition-colors ${
+                    sp.id === selected ? "border-amber bg-amber/10 text-amber-2" : "border-ink-3 text-bone-2"
+                  }`}
+                >
+                  <span className="mono text-[0.5rem] tracking-[0.15em]">{sp.n}</span>
+                  <span className="font-display text-[0.85rem] leading-tight whitespace-nowrap">{sp.name}</span>
+                  <span className="block h-1.5 w-1.5 rounded-full mt-1 transition-colors" style={{ backgroundColor: sp.id === selected ? "#f0c98c" : "#b7b2a6" }} />
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
         {/* inspect the current room in the story */}
         <div className="absolute top-5 right-6 hidden sm:block" style={{ marginTop: "calc(min(8.5vh, 76px) + 8px)" }}>
           <button
@@ -312,6 +339,21 @@ export default function SpacesStudio({ audio, input }: { audio: NaustAudio; inpu
               track("rooms_to_story", { from: current.id });
             }}
             className="tap mono whitespace-nowrap border border-bone-2/40 px-3.5 py-2 text-[0.62rem] tracking-[0.2em] text-bone uppercase transition-colors hover:border-amber hover:text-amber-2"
+          >
+            ↩ Back to the day
+          </button>
+        </div>
+
+        {/* Mobile back button */}
+        <div className="absolute bottom-0 left-0 right-0 md:hidden px-4 pb-4 pt-2">
+          <button
+            type="button"
+            onClick={() => {
+              input.scrollToProgress(0.19);
+              audio.ui("open");
+              track("rooms_to_story", { from: current.id });
+            }}
+            className="tap w-full mono border border-bone-2/40 px-3.5 py-2.5 text-[0.62rem] tracking-[0.2em] text-bone uppercase transition-colors hover:border-amber hover:text-amber-2 bg-ink/95 backdrop-blur"
           >
             ↩ Back to the day
           </button>

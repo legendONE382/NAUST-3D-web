@@ -172,7 +172,7 @@ export default function AcousticArt({ audio }: { audio: NaustAudio }) {
   return (
     <section ref={sec} id="acoustics" aria-labelledby="acoustics-title" className="relative z-30" style={{ height: "calc(var(--scene-vh, 1svh) * 460)" }}>
       <div
-        className="scene-frame sticky top-0 h-[100svh] min-h-[560px] w-full cursor-crosshair touch-pan-y overflow-hidden"
+        className="scene-frame sticky top-0 h-[100dvh] min-h-[100svh] max-h-[100dvh] w-full cursor-crosshair touch-pan-y overflow-hidden"
         style={{ touchAction: "pan-y pinch-zoom" }}
         onPointerDown={(e) => {
           if ((e.target as Element).closest("button, a, input, select")) return;
@@ -199,7 +199,7 @@ export default function AcousticArt({ audio }: { audio: NaustAudio }) {
         {/* title */}
         <div className="takeover-heading absolute top-[11vh] left-6 right-6 sm:left-12 sm:top-[12vh]">
           <p className="mono mb-3 text-[0.62rem] tracking-[0.32em] text-amber-2 sm:text-[0.66rem]">ACOUSTIC VAULT · 12.6 M APEX</p>
-          <h2 id="acoustics-title" className="font-display max-w-[11ch] text-[11vw] leading-[0.92] tracking-[-0.02em] text-bone sm:text-[5.2vw]">
+          <h2 id="acoustics-title" className="font-display max-w-[11ch] leading-[0.92] tracking-[-0.02em] text-bone" style={{ fontSize: "clamp(2.2rem, 11vw, 5.5rem)" }}>
             The roof is the instrument.
           </h2>
           <p className="mt-4 max-w-[40ch] text-[0.95rem] leading-[1.6] text-bone sm:text-[1.02rem]" style={{ textShadow: "0 1px 14px rgba(10,12,11,0.9)" }}>

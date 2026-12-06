@@ -351,12 +351,12 @@ export default function MaterialLab() {
 
   return (
     <section ref={sec} id="materials" aria-labelledby="materials-title" className="relative z-30 bg-ink" style={{ height: "calc(var(--scene-vh, 1svh) * 320)" }}>
-      <div className="scene-frame material-frame sticky top-0 flex h-[100svh] min-h-[560px] flex-col justify-center px-5 pt-20 pb-8 sm:px-10 sm:py-16">
+      <div className="scene-frame material-frame sticky top-0 flex h-[100dvh] min-h-[100svh] max-h-[100dvh] flex-col justify-center px-5 pt-20 pb-8 sm:px-10 sm:py-16">
         <div className="mx-auto w-full max-w-[1400px]">
           <div className="mb-5 flex flex-col gap-2 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="mono mb-3 text-[0.62rem] tracking-[0.32em] text-amber-2">MATERIAL LAB · GRAZING LIGHT</p>
-              <h2 id="materials-title" className="font-display text-[9vw] leading-[0.94] text-bone sm:text-[4.4vw]">
+              <h2 id="materials-title" className="font-display leading-[0.94] text-bone" style={{ fontSize: "clamp(2rem, 9vw, 4.5rem)" }}>
                 Five honest surfaces.
               </h2>
             </div>
@@ -399,7 +399,7 @@ export default function MaterialLab() {
                   >
                     <p className="font-display text-[1.05rem] leading-tight text-bone sm:text-[1.25rem]">{sp.name}</p>
                     <p className="mono mt-0.5 text-[0.56rem] tracking-[0.16em] text-amber-2/90 uppercase sm:mt-1 sm:text-[0.58rem]">{sp.origin}</p>
-                    <p className="mt-1 hidden text-[0.78rem] text-bone-2 sm:block">{sp.note}</p>
+                    <p className="mt-1 text-[0.7rem] text-bone-2 sm:text-[0.78rem]">{sp.note}</p>
                   </div>
                 </li>
               ))}
