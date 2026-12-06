@@ -67,7 +67,7 @@ export default function Finale() {
         <p className="mono mb-4 text-[0.66rem] tracking-[0.3em] text-amber-2">03:12 · YOUR DAY</p>
         <h2
           id="finale-title"
-          className="lit font-display text-[13vw] leading-[0.9] tracking-[-0.02em] sm:text-[8vw] lg:text-[6.4vw]"
+          className="lit font-display leading-[0.9] tracking-[-0.02em]" style={{ fontSize: "clamp(2.5rem, 13vw, 7rem)" }}
         >
           <span>Ask for the hour.</span>
         </h2>
@@ -113,7 +113,7 @@ export default function Finale() {
 
             <fieldset>
               <legend className="mono mb-4 text-[0.66rem] tracking-[0.24em] text-bone-2">02 · WHICH MONTH</legend>
-              <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-12">
+              <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-6 md:grid-cols-12">
                 {MONTHS.map((m) => {
                   const open = m.open > 0;
                   return (

@@ -90,7 +90,7 @@ export default function Story() {
               </p>
 
               {isHero ? (
-                <h1 className="lit font-display max-w-[11ch] text-[14vw] leading-[0.9] tracking-[-0.02em] text-bone sm:text-[9vw] lg:text-[7.4vw]">
+                <h1 className="lit font-display max-w-[11ch] leading-[0.9] tracking-[-0.02em] text-bone" style={{ fontSize: "clamp(2.5rem, 14vw, 6.5rem)" }}>
                   {heroLines(title).map((line) => (
                     <span key={line} className="hero-line">
                       <span>{line}</span>
@@ -99,9 +99,8 @@ export default function Story() {
                 </h1>
               ) : (
                 <h2
-                  className={`lit font-display leading-[0.92] tracking-[-0.015em] text-bone ${
-                    big ? "text-[12vw] sm:text-[9.5vw] lg:text-[8vw]" : "text-[9vw] sm:text-[5.6vw] lg:text-[4.6vw]"
-                  }`}
+                  className={`lit font-display leading-[0.92] tracking-[-0.015em] text-bone ${big ? "" : ""}`}
+                  style={{ fontSize: big ? "clamp(2.2rem, 12vw, 5.5rem)" : "clamp(1.8rem, 9vw, 4.5rem)" }}
                 >
                   <span>{title}</span>
                 </h2>

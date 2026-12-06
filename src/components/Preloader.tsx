@@ -75,7 +75,7 @@ export default function Preloader({ onEnter }: { onEnter: (sound: boolean) => vo
 
       <div className="flex flex-col items-start gap-6">
         <div ref={markRef} className="lit relative select-none">
-          <span className="font-display text-[19vw] leading-[0.82] tracking-[-0.02em] sm:text-[13vw]">
+          <span className="font-display leading-[0.82] tracking-[-0.02em]" style={{ fontSize: "clamp(3rem, 19vw, 8rem)" }}>
             <span>NAUST</span>
           </span>
         </div>

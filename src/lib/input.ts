@@ -35,10 +35,13 @@ export class NaustInput {
     const coarse = window.matchMedia("(pointer: coarse)").matches;
     const width = document.documentElement.clientWidth;
     const keyboard = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName ?? "");
-    // A keyboard or collapsing toolbar must not resize every pinned scene.
-    const height = coarse && this.width === width && keyboard
-      ? this.height
-      : coarse ? (this.probe?.offsetHeight || window.innerHeight) : window.innerHeight;
+    // Use visual viewport API when available for accurate height on mobile with dynamic toolbars
+    const visualViewport = window.visualViewport;
+    const height = visualViewport
+      ? visualViewport.height
+      : (coarse && this.width === width && keyboard
+        ? this.height
+        : coarse ? (this.probe?.offsetHeight || window.innerHeight) : window.innerHeight);
     if (this.width === width && this.height === height) return;
     this.width = width;
     this.height = height;

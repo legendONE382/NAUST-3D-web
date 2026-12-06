@@ -65,8 +65,9 @@ body {
 }
 
 .scene-frame {
-  height: calc(var(--scene-vh, 1svh) * 100);
-  min-height: min(560px, calc(var(--scene-vh, 1svh) * 100));
+  height: 100dvh;
+  min-height: 100svh;
+  max-height: 100dvh;
 }
 
 /* An explicit motion pause also covers CSS effects, not just the camera. */
