@@ -23,6 +23,67 @@ function clock(mins: number) {
   return `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(Math.round(mins % 60)).padStart(2, "0")}`;
 }
 
+/** Approximate currency conversions for reference (rates indicative only) */
+const CURRENCY_HINTS = {
+  NOK: 1,
+  USD: 0.095,
+  EUR: 0.088,
+  GBP: 0.075,
+  KES: 12.3,
+  NGN: 150,
+  ZAR: 1.75,
+} as const;
+
+type CurrencyCode = keyof typeof CURRENCY_HINTS;
+
+function formatCurrency(amountNOK: number, currency: CurrencyCode): string {
+  const rate = CURRENCY_HINTS[currency];
+  const converted = Math.round(amountNOK * rate);
+  const symbols: Record<CurrencyCode, string> = { NOK: "kr", USD: "$", EUR: "€", GBP: "£", KES: "KSh", NGN: "₦", ZAR: "R" };
+  return `${symbols[currency]}${converted.toLocaleString()} ${currency}`;
+}
+
+/** Common country calling codes for international phone input */
+const COUNTRY_CODES = [
+  { code: "NO", dial: "+47", name: "Norway", flag: "🇳🇴" },
+  { code: "NG", dial: "+234", name: "Nigeria", flag: "🇳🇬" },
+  { code: "KE", dial: "+254", name: "Kenya", flag: "🇰🇪" },
+  { code: "ZA", dial: "+27", name: "South Africa", flag: "🇿🇦" },
+  { code: "GH", dial: "+233", name: "Ghana", flag: "🇬🇭" },
+  { code: "RW", dial: "+250", name: "Rwanda", flag: "🇷🇼" },
+  { code: "US", dial: "+1", name: "USA/Canada", flag: "🇺🇸" },
+  { code: "GB", dial: "+44", name: "UK", flag: "🇬🇧" },
+  { code: "DE", dial: "+49", name: "Germany", flag: "🇩🇪" },
+  { code: "AE", dial: "+971", name: "UAE", flag: "🇦🇪" },
+] as const;
+
+function buildWhatsAppMessage(data: {
+  occasion: string;
+  month: string;
+  guests: number;
+  name: string;
+  email: string;
+  note: string;
+  prediction: { clock: string; width: string; side: string };
+}): string {
+  const lines = [
+    "NAUST Event Enquiry",
+    "━━━━━━━━━━━━━━━",
+    `Event: ${data.occasion}`,
+    `Month: ${data.month}`,
+    `Guests: ${data.guests}`,
+    `Light crosses centre at ${data.prediction.clock} (${data.prediction.width}m wide, ${data.prediction.side})`,
+    "",
+    `Name: ${data.name}`,
+    `Email: ${data.email}`,
+    "",
+    `Notes: ${data.note || "—"}`,
+    "",
+    "Sent from naust.fjord",
+  ];
+  return encodeURIComponent(lines.join("\n"));
+}
+
 export default function Finale() {
   const [occasion, setOccasion] = useState("wedding");
   const [month, setMonth] = useState("Jun");
@@ -32,6 +93,9 @@ export default function Finale() {
   const [guests, setGuests] = useState(148);
   const [sent, setSent] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [phone, setPhone] = useState("");
+  const [countryCode, setCountryCode] = useState("+47");
+  const [showCurrency, setShowCurrency] = useState<CurrencyCode>("NOK");
 
   const prediction = useMemo(() => {
     const c = CROSSING[month];
@@ -50,8 +114,10 @@ export default function Finale() {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setSent(true);
-    track("form_submit", { occasion, month, guests, has_note: note.length > 0 });
+    track("form_submit", { occasion, month, guests, has_note: note.length > 0, has_phone: phone.length > 0 });
   };
+
+  const whatsappUrl = `https://wa.me/${FACTS.phone.replace(/\D/g, "")}?text=${buildWhatsAppMessage({ occasion, month, guests, name, email, note, prediction })}`;
 
   return (
     <section
@@ -75,6 +141,36 @@ export default function Finale() {
           Tell us the kind of day you want. We will send back the hour the line crosses the middle of the floor,
           what the light will be worth to you, and who will be standing in it.
         </p>
+
+        {/* Quick contact bar — visible immediately on mobile */}
+        <div className="mt-6 flex flex-wrap gap-2 sm:hidden" role="list" aria-label="Quick contact options">
+          <a
+            href={`tel:${FACTS.phone.replace(/\s/g, "")}`}
+            className="tap flex-1 min-w-[140px] flex items-center justify-center gap-2 border border-amber/60 bg-ink/40 px-4 py-3 text-[0.7rem] tracking-[0.18em] text-amber-2 uppercase transition-colors hover:bg-amber hover:text-ink"
+            onClick={() => track("cta_click", { from: "finale_quick", target: "phone" })}
+            role="listitem"
+          >
+            📞 Call Dag
+          </a>
+          <a
+            href={whatsappUrl}
+            className="tap flex-1 min-w-[140px] flex items-center justify-center gap-2 border border-emerald/60 bg-ink/40 px-4 py-3 text-[0.7rem] tracking-[0.18em] text-emerald-2 uppercase transition-colors hover:bg-emerald hover:text-ink"
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => track("cta_click", { from: "finale_quick", target: "whatsapp" })}
+            role="listitem"
+          >
+            💬 WhatsApp
+          </a>
+          <a
+            href={`mailto:${FACTS.email}`}
+            className="tap flex-1 min-w-[140px] flex items-center justify-center gap-2 border border-ink-3 bg-ink/40 px-4 py-3 text-[0.7rem] tracking-[0.18em] text-bone-2 uppercase transition-colors hover:border-bone-2 hover:text-bone"
+            onClick={() => track("cta_click", { from: "finale_quick", target: "email" })}
+            role="listitem"
+          >
+            ✉️ Email
+          </a>
+        </div>
 
         <div className="mt-14 grid gap-12 lg:grid-cols-[1fr_0.85fr] lg:gap-16">
           {/* ---- the form: three fieldsets, one page, no wizard ---- */}
@@ -130,8 +226,8 @@ export default function Finale() {
                         month === m.m
                           ? "border-amber bg-amber/15 text-amber-2"
                           : open
-                            ? "border-ink-3 text-bone-2 hover:border-bone-2 hover:text-bone"
-                            : "cursor-not-allowed border-ink-3/60 text-bone-2/30"
+                          ? "border-ink-3 text-bone-2 hover:border-bone-2 hover:text-bone"
+                          : "cursor-not-allowed border-ink-3/60 text-bone-2/30"
                       }`}
                       title={open ? `${m.open} dates open` : "Fully booked"}
                     >
@@ -171,6 +267,32 @@ export default function Finale() {
                     />
                   </label>
                 </div>
+                <label className="flex flex-col gap-2">
+                  <span className="mono text-[0.64rem] tracking-[0.16em] text-bone-2">PHONE (WITH COUNTRY CODE)</span>
+                  <div className="flex gap-2">
+                    <select
+                      value={countryCode}
+                      onChange={(e) => setCountryCode(e.target.value)}
+                      className="tap flex h-11 items-center px-3 border border-ink-3 bg-transparent text-[0.9rem] text-bone outline-none focus:border-amber"
+                      aria-label="Country code"
+                    >
+                      {COUNTRY_CODES.map((c) => (
+                        <option key={c.code} value={c.dial}>
+                          {c.flag} {c.dial} {c.name}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      autoComplete="tel"
+                      placeholder="Phone number"
+                      className="h-11 flex-1 border-b border-ink-3 bg-transparent pb-1 text-[0.95rem] text-bone outline-none transition-colors focus:border-amber"
+                      aria-label="Phone number"
+                    />
+                  </div>
+                </label>
                 <label className="flex flex-col gap-2">
                   <span className="mono text-[0.64rem] tracking-[0.16em] text-bone-2">
                     HOW MANY PEOPLE — {guests}
@@ -254,6 +376,15 @@ export default function Finale() {
                   >
                     Email
                   </a>
+                  <a
+                    className="tap border border-emerald/60 px-4 py-2.5 text-[0.66rem] tracking-[0.18em] text-emerald-2 uppercase transition-colors hover:bg-emerald hover:text-ink"
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={() => track("share", { channel: "whatsapp" })}
+                  >
+                    WhatsApp
+                  </a>
                   <button
                     type="button"
                     className="tap border border-ink-3 px-4 py-2.5 text-[0.66rem] tracking-[0.18em] text-bone-2 uppercase transition-colors hover:border-bone-2 hover:text-bone"
@@ -275,20 +406,45 @@ export default function Finale() {
             <div>
               <p className="mono mb-4 text-[0.66rem] tracking-[0.24em] text-bone-2">THE LEDGER · 2026 RATES</p>
               <ul className="flex flex-col">
-                {LEDGER.map((l) => (
-                  <li key={l.label} className="border-b border-ink-3 py-4">
-                    <div className="flex items-baseline justify-between gap-4">
-                      <span className="font-display text-[1.5rem] leading-none text-bone">{l.label}</span>
-                      <span className="mono shrink-0 text-[0.8rem] text-bone">
-                        {l.price} <span className="text-bone-2">{l.unit}</span>
-                      </span>
-                    </div>
-                    <p className="mt-2 max-w-[40ch] text-[0.82rem] leading-relaxed text-bone-2">{l.note}</p>
-                  </li>
-                ))}
+                {LEDGER.map((l) => {
+                  const priceNOK = parseInt(l.price.replace(/\s/g, ""), 10);
+                  return (
+                    <li key={l.label} className="border-b border-ink-3 py-4">
+                      <div className="flex items-baseline justify-between gap-4 flex-wrap">
+                        <span className="font-display text-[1.5rem] leading-none text-bone">{l.label}</span>
+                        <div className="flex flex-wrap items-baseline gap-4">
+                          <span className="mono shrink-0 text-[0.8rem] text-bone">
+                            {l.price} <span className="text-bone-2">{l.unit}</span>
+                          </span>
+                          <span className="mono text-[0.6rem] tracking-[0.1em] text-bone-2/60">
+                            ≈ {formatCurrency(priceNOK, showCurrency)}
+                          </span>
+                        </div>
+                      </div>
+                      <p className="mt-2 max-w-[40ch] text-[0.82rem] leading-relaxed text-bone-2">{l.note}</p>
+                    </li>
+                  );
+                })}
               </ul>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <span className="mono text-[0.55rem] tracking-[0.15em] text-bone-2/60 uppercase">View in:</span>
+                {(Object.keys(CURRENCY_HINTS) as CurrencyCode[]).map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setShowCurrency(c)}
+                    className={`tap px-2.5 py-1 rounded text-[0.6rem] tracking-[0.1em] transition-colors ${
+                      showCurrency === c
+                        ? "bg-amber/20 text-amber-2 border border-amber/40"
+                        : "text-bone-2/60 hover:text-bone border border-ink-3"
+                    }`}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
               <p className="mono mt-4 text-[0.62rem] leading-relaxed tracking-[0.14em] text-bone-2/70">
-                VAT EXCLUDED · {FACTS.org} · CANCELLATION FREE UP TO 60 DAYS
+                VAT EXCLUDED · {FACTS.org} · CANCELLATION FREE UP TO 60 DAYS · Rates indicative, final quote on enquiry
               </p>
             </div>
 

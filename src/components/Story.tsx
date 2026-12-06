@@ -90,13 +90,28 @@ export default function Story() {
               </p>
 
               {isHero ? (
-                <h1 className="lit font-display max-w-[11ch] leading-[0.9] tracking-[-0.02em] text-bone" style={{ fontSize: "clamp(2.5rem, 14vw, 6.5rem)" }}>
-                  {heroLines(title).map((line) => (
-                    <span key={line} className="hero-line">
-                      <span>{line}</span>
-                    </span>
-                  ))}
-                </h1>
+                <>
+                  <h1 className="lit font-display max-w-[11ch] leading-[0.9] tracking-[-0.02em] text-bone" style={{ fontSize: "clamp(2.5rem, 14vw, 6.5rem)" }}>
+                    {heroLines(title).map((line) => (
+                      <span key={line} className="hero-line">
+                        <span>{line}</span>
+                      </span>
+                    ))}
+                  </h1>
+                  {/* Clear positioning statement — visible immediately */}
+                  <p className="mt-4 max-w-[42ch] text-[1rem] leading-[1.65] text-bone-2 sm:text-[1.08rem] hero-fade" style={{ textShadow: "0 1px 18px rgba(10,12,11,0.92)" }}>
+                    An architectural event venue on the Hardangerfjord. One room, 1 240 m², no columns. Forty metres of open ridge — the sun draws a single line of light across the floor every day.
+                  </p>
+                  {/* Early CTA for immediate enquiry access */}
+                  <a
+                    href="#request"
+                    className="tap mt-6 inline-flex items-center gap-2 border border-amber/60 bg-ink/40 px-5 py-3 text-[0.68rem] tracking-[0.18em] text-amber-2 uppercase transition-colors duration-300 hover:bg-amber hover:text-ink hero-fade"
+                    style={{ textShadow: "0 1px 14px rgba(10,12,11,0.9)" }}
+                  >
+                    Request a date
+                    <span aria-hidden>→</span>
+                  </a>
+                </>
               ) : (
                 <h2
                   className={`lit font-display leading-[0.92] tracking-[-0.015em] text-bone ${big ? "" : ""}`}

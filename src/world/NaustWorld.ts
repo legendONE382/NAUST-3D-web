@@ -224,6 +224,11 @@ export class NaustWorld {
     this.motionOn = !on;
     this.shared.uReduced.value = on ? 1 : 0;
     this.signature = "";
+    if (on) {
+      // When reduced motion is explicitly requested, drop to low quality for comfort
+      this.setQuality("low", true);
+      this.pause();
+    }
   }
 
   setQuality(q: Quality, automatic = false) {

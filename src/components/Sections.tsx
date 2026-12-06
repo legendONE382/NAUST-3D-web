@@ -263,26 +263,36 @@ export function Chronicles({ audio }: { audio: NaustAudio }) {
                     track("chronicle_open", { id: item.id });
                   }}
                   aria-expanded={open}
-                  className="tap grid w-full items-baseline gap-4 py-6 text-left transition-colors hover:bg-ink/40 sm:grid-cols-[0.65fr_1.4fr_0.8fr_0.9fr_auto]"
+                  className="tap flex flex-col gap-0 py-4 text-left transition-colors hover:bg-ink/40"
                 >
-                  <span className="mono text-[0.66rem] tracking-[0.18em] text-bone-2">{item.year}</span>
-                  <span className={`font-display text-[1.65rem] leading-tight ${open ? "text-amber-2" : "text-bone"}`}>
-                    {item.title}
-                  </span>
-                  <span className="mono text-[0.64rem] tracking-[0.16em] text-bone-2 uppercase">{item.kind} · {item.guests}</span>
-                  <span className="mono text-[0.64rem] tracking-[0.14em] text-amber-2/90">{item.hour}</span>
-                  <span aria-hidden className={`mono text-[0.8rem] transition-transform ${open ? "rotate-45 text-amber-2" : "text-bone-2"}`}>
-                    +
-                  </span>
+                  <div className="flex flex-wrap items-baseline gap-3 py-2">
+                    <span className="mono text-[0.66rem] tracking-[0.18em] text-bone-2 shrink-0">{item.year}</span>
+                    <span className={`font-display leading-tight flex-1 min-w-[180px] ${open ? "text-amber-2" : "text-bone"}`} style={{ fontSize: "clamp(1.1rem, 2.5vw, 1.65rem)" }}>
+                      {item.title}
+                    </span>
+                    <span className="mono text-[0.6rem] tracking-[0.14em] text-bone-2 uppercase shrink-0 hidden sm:inline">{item.kind} · {item.guests}</span>
+                    <span className="mono text-[0.6rem] tracking-[0.12em] text-amber-2/90 shrink-0 hidden sm:inline">{item.hour}</span>
+                    <span aria-hidden className={`mono text-[0.8rem] transition-transform ${open ? "rotate-45 text-amber-2" : "text-bone-2"}`}>
+                      +
+                    </span>
+                  </div>
+                  {/* Mobile-friendly detail row */}
+                  <div className="flex flex-wrap gap-3 text-[0.75rem] text-bone-2/80 sm:hidden">
+                    <span className="mono uppercase">{item.kind}</span>
+                    <span>·</span>
+                    <span>{item.guests}</span>
+                    <span>·</span>
+                    <span>{item.hour}</span>
+                  </div>
                 </button>
                 <div
-                  className="grid transition-all duration-500 ease-out"
-                  style={{ gridTemplateRows: open ? "1fr" : "0fr", opacity: open ? 1 : 0 }}
+                  className="transition-all duration-500 ease-out overflow-hidden"
+                  style={{ maxHeight: open ? "500px" : "0", opacity: open ? 1 : 0 }}
                 >
-                  <div className="overflow-hidden">
-                    <div className="grid gap-6 border-t border-ink-3/60 bg-ink/50 px-4 py-6 sm:grid-cols-[1.2fr_0.8fr] sm:px-6">
+                  <div className="border-t border-ink-3/60 bg-ink/50 px-4 py-6 sm:px-6">
+                    <div className="flex flex-col gap-4 sm:grid sm:grid-cols-[1.2fr_0.8fr] sm:gap-6">
                       <p className="max-w-[54ch] text-[0.96rem] leading-[1.7] text-bone">{item.story}</p>
-                      <div className="flex flex-col justify-between gap-3 border-l border-ink-3 pl-5">
+                      <div className="flex flex-col gap-3 border-l border-ink-3 pl-5">
                         <p className="mono text-[0.64rem] tracking-[0.16em] text-amber-2">RIDGE LIGHT · {item.beam}</p>
                         <p className="text-[0.86rem] leading-relaxed text-bone-2">{item.detail}</p>
                       </div>
@@ -319,14 +329,38 @@ const FAQ: [string, string][] = [
     "Is there parking and boat access?",
     "Yes — forty gravel spaces tucked behind the birch headland, a shuttle from Øystese station on request, and a sixteen-metre larch pier taking boats up to twelve metres directly off the Hardangerfjord.",
   ],
+  [
+    "What are the capacity limits?",
+    "800 standing, 320 seated at long tables, 214 on the heated slipway for ceremonies. The 1 240 m² column-free span means no pillar obstructs sightlines or layouts.",
+  ],
+  [
+    "What AV and power infrastructure is available?",
+    "Three-phase 3 × 63 A quay feed, in-house L-Acoustics A15 Focus line array with 6 × KS21 subs, stage spot, acoustic birch ceiling (RT60 1.68 s full house). No external PA needed for speech.",
+  ],
+  [
+    "What is the cancellation policy?",
+    "Free cancellation up to 60 days before the event. Within 60 days, the deposit is retained. Force majeure (extreme weather, pandemic) handled case by case — we are reasonable.",
+  ],
+  [
+    "How do we get there from abroad?",
+    "Bergen Flesland (BGO) is the nearest international airport — 74 minutes by car. Direct flights from London, Amsterdam, Copenhagen, Oslo, Stockholm, and seasonal from Dubai, New York. We can arrange transfers.",
+  ],
+  [
+    "Can we use the venue for corporate events?",
+    "Yes. The hall suits product launches, offsites, conferences and gala dinners. Breakout space on the water side, high-speed fibre, whiteboard walls, catering from the north kitchen. Wi-Fi that behaves.",
+  ],
+  [
+    "Are there accommodation options nearby?",
+    "Øystese has boutique hotels and guesthouses within 10 minutes. Bergen city centre (45 min) offers full hotel range. We provide a curated stay guide with every booking.",
+  ],
 ];
 
 export function Faq() {
-  const [open, setOpen] = useState(0);
+  const [open, setOpen] = useState(-1);
   return (
     <section id="faq" aria-labelledby="faq-title" className="relative z-30 border-t border-ink-3 bg-ink px-5 py-24 sm:px-8 sm:py-32">
       <div className="mx-auto max-w-6xl">
-        <div className="grid gap-10 sm:grid-cols-[0.8fr_1.2fr] sm:gap-16">
+        <div className="flex flex-col gap-10 sm:grid sm:grid-cols-[0.8fr_1.2fr] sm:gap-16">
           <div>
             <p className="mono mb-4 text-[0.66rem] tracking-[0.3em] text-amber-2">QUESTIONS</p>
             <h2 id="faq-title" className="font-display leading-[0.95] text-bone" style={{ fontSize: "clamp(2rem, 11vw, 4.5rem)" }}>
@@ -348,9 +382,9 @@ export function Faq() {
                         track("faq_toggle", { q: q.slice(0, 24), open: !isOpen });
                       }}
                       aria-expanded={isOpen}
-                      className="tap flex w-full items-baseline justify-between gap-6 py-5 text-left"
+                      className="tap flex w-full items-baseline justify-between gap-4 py-5 text-left"
                     >
-                      <span className={`font-display text-[1.5rem] leading-tight transition-colors ${isOpen ? "text-amber-2" : "text-bone"}`}>
+                      <span className={`font-display leading-tight transition-colors ${isOpen ? "text-amber-2" : "text-bone"}`} style={{ fontSize: "clamp(1.1rem, 2.2vw, 1.5rem)" }}>
                         {q}
                       </span>
                       <span aria-hidden className={`mono shrink-0 text-[0.8rem] transition-transform duration-300 ${isOpen ? "rotate-45 text-amber-2" : "text-bone-2"}`}>
@@ -359,11 +393,11 @@ export function Faq() {
                     </button>
                   </h3>
                   <div
-                    className="grid transition-all duration-500 ease-out"
-                    style={{ gridTemplateRows: isOpen ? "1fr" : "0fr", opacity: isOpen ? 1 : 0 }}
+                    className="transition-all duration-500 ease-out overflow-hidden"
+                    style={{ maxHeight: isOpen ? "400px" : "0", opacity: isOpen ? 1 : 0 }}
                   >
-                    <div className="overflow-hidden">
-                      <p className="max-w-[56ch] pb-6 text-[0.95rem] leading-[1.7] text-bone-2">{a}</p>
+                    <div className="pb-6">
+                      <p className="max-w-[56ch] text-[0.95rem] leading-[1.7] text-bone-2">{a}</p>
                     </div>
                   </div>
                 </div>
