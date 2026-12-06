@@ -27,8 +27,53 @@ function heroLines(title: string): string[] {
   return [title.slice(0, idx + 1), title.slice(idx + 2)];
 }
 
+/** Cinematic text lines per scene — each line reveals independently */
+const CINEMATIC_LINES: Record<string, { text: string; delay: number; position: "start" | "center" | "end" }[]> = {
+  arrival: [
+    { text: "Forty metres of open ridge.", delay: 0.1, position: "start" },
+    { text: "The sun draws a single line.", delay: 0.25, position: "center" },
+    { text: "Across the concrete.", delay: 0.4, position: "end" },
+  ],
+  slot: [
+    { text: "The line moves.", delay: 0.1, position: "center" },
+    { text: "East wall. Centre. Water side.", delay: 0.25, position: "center" },
+    { text: "Ask for your hour.", delay: 0.4, position: "center" },
+  ],
+  loadin: [
+    { text: "Three hundred chairs.", delay: 0.1, position: "end" },
+    { text: "Forty metres of table.", delay: 0.2, position: "end" },
+    { text: "Ninety minutes.", delay: 0.3, position: "end" },
+    { text: "The last hour is yours.", delay: 0.45, position: "start" },
+  ],
+  ceremony: [
+    { text: "17:40 in October.", delay: 0.1, position: "start" },
+    { text: "The line goes wide and amber.", delay: 0.25, position: "center" },
+    { text: "Nobody photographs it.", delay: 0.4, position: "end" },
+  ],
+  table: [
+    { text: "Three long tables.", delay: 0.1, position: "center" },
+    { text: "Twenty-six lanterns.", delay: 0.2, position: "center" },
+    { text: "Service from the north end.", delay: 0.3, position: "center" },
+  ],
+  night: [
+    { text: "One cold beam.", delay: 0.1, position: "start" },
+    { text: "The 12.6 m apex holds the bass.", delay: 0.25, position: "center" },
+    { text: "Curfew 01:00.", delay: 0.4, position: "end" },
+  ],
+  after: [
+    { text: "Chairs away.", delay: 0.1, position: "start" },
+    { text: "Water door open.", delay: 0.2, position: "center" },
+    { text: "Somebody stays on the slipway.", delay: 0.35, position: "end" },
+  ],
+  finale: [
+    { text: "Tell us the day.", delay: 0.1, position: "center" },
+    { text: "We will tell you where the light will be.", delay: 0.3, position: "center" },
+  ],
+};
+
 export default function Story() {
   const refs = useRef<(HTMLDivElement | null)[]>([]);
+  const lineRefs = useRef<Map<string, HTMLSpanElement[]>>(new Map());
   const cueRef = useRef<HTMLDivElement>(null);
   const booting = useStore().booting;
 
@@ -39,8 +84,6 @@ export default function Story() {
       if (stamp === last) return;
       last = stamp;
       const p = motion.smooth;
-      // Dissolve the overlay across the final stretch of the track so there is
-      // never a visible switch as the solid sections arrive.
       const past = 1 - range(0.972, 0.996, motion.progress);
 
       for (let i = 0; i < BEATS.length; i++) {
@@ -56,6 +99,27 @@ export default function Story() {
         setStyle(el, "opacity", (a * past).toFixed(3));
         setStyle(el, "visibility", a * past > 0.001 ? "visible" : "hidden");
         setStyle(el, "transform", i === 0 || !getState().motionOn ? "none" : `translate3d(0, ${(drift * motion.viewportHeight / 100).toFixed(1)}px, 0)`);
+
+        // Cinematic line reveals per scene
+        const lines = CINEMATIC_LINES[b.id];
+        if (lines) {
+          const refsForScene = lineRefs.current.get(b.id) || [];
+          lines.forEach((line, idx) => {
+            const ref = refsForScene[idx];
+            if (!ref) return;
+            const sceneProgress = range(b.start, b.end, p);
+            const t = range(line.delay, line.delay + 0.35, sceneProgress);
+            if (getState().motionOn) {
+              const y = (1 - t) * 40;
+              const opacity = t < 0.1 ? 0 : t > 0.9 ? 1 : t;
+              setStyle(ref, "transform", `translate3d(0, ${y.toFixed(1)}px, 0)`);
+              setStyle(ref, "opacity", opacity.toFixed(3));
+            } else {
+              setStyle(ref, "transform", "none");
+              setStyle(ref, "opacity", "1");
+            }
+          });
+        }
       }
       if (cueRef.current) {
         const a = 1 - range(0.015, 0.06, motion.progress);
@@ -72,6 +136,8 @@ export default function Story() {
         const isHero = i === 0;
         const big = b.id === "slot";
         const title = copy.lit ?? copy.title;
+        const lines = CINEMATIC_LINES[b.id] || [];
+
         return (
           <div
             key={b.id}
@@ -90,28 +156,13 @@ export default function Story() {
               </p>
 
               {isHero ? (
-                <>
-                  <h1 className="lit font-display max-w-[11ch] leading-[0.9] tracking-[-0.02em] text-bone" style={{ fontSize: "clamp(2.5rem, 14vw, 6.5rem)" }}>
-                    {heroLines(title).map((line) => (
-                      <span key={line} className="hero-line">
-                        <span>{line}</span>
-                      </span>
-                    ))}
-                  </h1>
-                  {/* Clear positioning statement — visible immediately */}
-                  <p className="mt-4 max-w-[42ch] text-[1rem] leading-[1.65] text-bone-2 sm:text-[1.08rem] hero-fade" style={{ textShadow: "0 1px 18px rgba(10,12,11,0.92)" }}>
-                    An architectural event venue on the Hardangerfjord. One room, 1 240 m², no columns. Forty metres of open ridge — the sun draws a single line of light across the floor every day.
-                  </p>
-                  {/* Early CTA for immediate enquiry access */}
-                  <a
-                    href="#request"
-                    className="tap mt-6 inline-flex items-center gap-2 border border-amber/60 bg-ink/40 px-5 py-3 text-[0.68rem] tracking-[0.18em] text-amber-2 uppercase transition-colors duration-300 hover:bg-amber hover:text-ink hero-fade"
-                    style={{ textShadow: "0 1px 14px rgba(10,12,11,0.9)" }}
-                  >
-                    Request a date
-                    <span aria-hidden>→</span>
-                  </a>
-                </>
+                <h1 className="lit font-display max-w-[11ch] leading-[0.9] tracking-[-0.02em] text-bone" style={{ fontSize: "clamp(2.5rem, 14vw, 6.5rem)" }}>
+                  {heroLines(title).map((line) => (
+                    <span key={line} className="hero-line">
+                      <span>{line}</span>
+                    </span>
+                  ))}
+                </h1>
               ) : (
                 <h2
                   className={`lit font-display leading-[0.92] tracking-[-0.015em] text-bone ${big ? "" : ""}`}
@@ -121,19 +172,41 @@ export default function Story() {
                 </h2>
               )}
 
-              <p
-                className={`mt-5 max-w-[34ch] text-[1rem] leading-[1.62] text-bone sm:max-w-[44ch] sm:text-[1.08rem] ${
-                  al.inner.includes("text-center") ? "mx-auto" : ""
-                } ${isHero ? "hero-fade" : ""}`}
-              >
-                {copy.body}
-              </p>
+              {/* Cinematic body lines — reveal independently */}
+              {lines.length > 0 && (
+                <div className="mt-6 flex flex-col gap-2" style={{ willChange: "transform, opacity" }}>
+                  {lines.map((line, idx) => {
+                    const posClass = line.position === "start" ? "items-start" : line.position === "end" ? "items-end" : "items-center";
+                    return (
+                      <span
+                        key={`${b.id}-${idx}`}
+                        ref={(el) => {
+                          const map = lineRefs.current;
+                          const arr = map.get(b.id) || [];
+                          arr[idx] = el as HTMLSpanElement;
+                          map.set(b.id, arr);
+                        }}
+                        className={`flex w-full ${posClass} cinematic-line`}
+                        style={{
+                          opacity: 0,
+                          transform: "translate3d(0, 40px, 0)",
+                          willChange: "transform, opacity",
+                          fontSize: "clamp(1rem, 1.8vw, 1.15rem)",
+                          lineHeight: 1.6,
+                          color: "var(--color-bone)",
+                          textShadow: "0 1px 18px rgba(10,12,11,0.92)",
+                        }}
+                      >
+                        {line.text}
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
 
               {copy.specs.length > 0 && (
                 <ul
-                  className={`mt-6 flex flex-wrap gap-x-3 gap-y-2 ${al.inner.includes("text-center") ? "justify-center" : ""} ${
-                    isHero ? "hero-fade" : ""
-                  }`}
+                  className={`mt-8 flex flex-wrap gap-x-3 gap-y-2 ${al.inner.includes("text-center") ? "justify-center" : ""} ${isHero ? "hero-fade" : ""}`}
                 >
                   {copy.specs.map((s) => (
                     <li key={s} className="mono chip text-[0.66rem] tracking-[0.16em] text-bone">
