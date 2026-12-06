@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { getState, motion, setState, track, useStore } from "../lib/store";
 import { frameLoop } from "../lib/frame";
 import { setStyle } from "./cinema";
@@ -63,11 +63,22 @@ function TimeDisplay() {
 /* ------------------------------------------------------------------ */
 export function TopBar({ audio, input, world }: Props) {
   const s = useStore();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const jumpRequest = () => {
     scrollToId("request");
     track("cta_click", { from: "topbar", target: "request_date" });
     audio.ui("open");
   };
+  const closeMobileMenu = () => setMobileMenuOpen(false);
+  const navItems = [
+    ["compose", "Compose your hour"],
+    ["spaces", "The rooms"],
+    ["materials", "Material lab"],
+    ["acoustics", "Acoustic vault"],
+    ["chronicles", "Gatherings"],
+    ["request", "Request a date"],
+  ] as const;
+
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50">
       <div className="scrim-t pointer-events-none absolute inset-x-0 top-0 h-28" />
@@ -109,14 +120,19 @@ export function TopBar({ audio, input, world }: Props) {
               </button>
             ))}
           </div>
-          {/* Mobile nav hint */}
-          <div className="hidden lg:hidden flex items-center gap-2 px-2 py-1 bg-ink/50 border border-ink-3 rounded text-[0.55rem] tracking-[0.2em] text-bone-2/80 uppercase">
-            MENU →
-          </div>
           {/* Mobile time display */}
           <div className="lg:hidden ml-2">
             <TimeDisplay />
           </div>
+          {/* Mobile hamburger menu button */}
+          <button
+            className="lg:hidden tap flex h-11 w-11 items-center justify-center border bg-ink/40 backdrop-blur-[2px] transition-colors duration-300 border-ink-3 text-bone-2 hover:border-bone-2 hover:text-bone"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="Open navigation menu"
+            aria-expanded={mobileMenuOpen}
+          >
+            <Icon kind="menu" />
+          </button>
         </div>
         <div className="flex items-center gap-1 sm:gap-3">
           <button
@@ -167,6 +183,130 @@ export function TopBar({ audio, input, world }: Props) {
           />
         </div>
       </nav>
+
+      {/* Mobile Navigation Drawer */}
+      {mobileMenuOpen && (
+        <div className="lg:hidden fixed inset-0 z-[60] flex" role="dialog" aria-label="Navigation menu">
+          <button
+            aria-label="Close navigation menu"
+            className="absolute inset-0 cursor-default bg-ink/88 backdrop-blur-[3px]"
+            onClick={closeMobileMenu}
+          />
+          <div className="relative w-full max-w-sm m-auto my-auto bg-ink border border-ink-3 rounded-lg overflow-hidden shadow-2xl" style={{ maxHeight: "90vh" }}>
+            <div className="flex items-center justify-between px-4 py-3 border-b border-ink-3">
+              <span className="font-display text-[1.4rem] text-bone">NAUST</span>
+              <button
+                onClick={closeMobileMenu}
+                className="tap flex h-10 w-10 items-center justify-center border bg-ink/40 backdrop-blur-[2px] border-ink-3 text-bone-2 hover:border-bone-2 hover:text-bone rounded"
+                aria-label="Close menu"
+              >
+                <Icon kind="menu" />
+              </button>
+            </div>
+            <nav className="flex flex-col overflow-y-auto max-h-[80vh]" aria-label="Main navigation">
+              <div className="px-4 py-3 border-b border-ink-3">
+                <button
+                  onClick={() => {
+                    closeMobileMenu();
+                    jumpRequest();
+                  }}
+                  className="tap w-full flex items-center justify-center gap-3 border border-amber/60 bg-amber/10 px-5 py-3 text-[0.7rem] tracking-[0.18em] text-amber-2 uppercase transition-colors duration-300 hover:bg-amber hover:text-ink"
+                >
+                  Request a date
+                  <span aria-hidden>→</span>
+                </button>
+              </div>
+              <ul className="flex flex-col" role="list">
+                {navItems.map(([id, label]) => (
+                  <li key={id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        closeMobileMenu();
+                        scrollToId(id);
+                        audio.ui("tick");
+                        track("nav_jump", { target: id, from: "mobile_drawer" });
+                      }}
+                      className="tap w-full flex items-center justify-between gap-4 px-4 py-3.5 text-left border-b border-ink-3 transition-colors hover:bg-ink-2"
+                    >
+                      <span className="font-display text-[1.2rem] leading-none text-bone">{label}</span>
+                      <span className="mono text-[0.55rem] tracking-[0.15em] text-bone-2/60 uppercase">↓</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <div className="px-4 py-4 border-t border-ink-3">
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between">
+                    <span className="mono text-[0.55rem] tracking-[0.2em] text-bone-2/70 uppercase">Sound</span>
+                    <button
+                      onClick={() => {
+                        if (!s.soundOn) {
+                          audio.enable().then(() => {
+                            setState({ soundOn: true, soundCaption: BEATS[s.scene].audio.caption });
+                            audio.ui("open");
+                          });
+                        } else {
+                          audio.setMute(true);
+                          setState({ soundOn: false, soundCaption: "Silent" });
+                        }
+                        audio.ui("tick");
+                      }}
+                      className={`tap flex h-7 w-7 items-center justify-center border transition-colors ${
+                        s.soundOn ? "border-amber/60 text-amber-2" : "border-ink-3 text-bone-2 hover:border-bone-2 hover:text-bone"
+                      }`}
+                      aria-label={s.soundOn ? "Mute the score" : "Play the score"}
+                      aria-pressed={s.soundOn}
+                    >
+                      <Icon kind={s.soundOn ? "sound" : "soundOff"} />
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="mono text-[0.55rem] tracking-[0.2em] text-bone-2/70 uppercase">Motion</span>
+                    <button
+                      onClick={() => {
+                        const on = !s.motionOn;
+                        setState({ motionOn: on });
+                        world.current?.setReducedMotion(!on);
+                        input.setReduced(!on);
+                        track(on ? "motion_restored" : "motion_reduced");
+                        audio.ui("tick");
+                      }}
+                      className={`tap flex h-7 w-7 items-center justify-center border transition-colors ${
+                        s.motionOn ? "border-ink-3 text-bone-2" : "border-amber/60 text-amber-2"
+                      }`}
+                      aria-label={s.motionOn ? "Reduce motion" : "Restore motion"}
+                      aria-pressed={!s.motionOn}
+                    >
+                      <Icon kind={s.motionOn ? "motion" : "motionOff"} />
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="mono text-[0.55rem] tracking-[0.2em] text-bone-2/70 uppercase">Scenes</span>
+                    <button
+                      onClick={() => {
+                        setState({ menuOpen: !s.menuOpen });
+                        audio.ui(s.menuOpen ? "close" : "open");
+                        closeMobileMenu();
+                      }}
+                      className={`tap flex h-7 w-7 items-center justify-center border transition-colors ${
+                        s.menuOpen ? "border-amber/60 text-amber-2" : "border-ink-3 text-bone-2 hover:border-bone-2 hover:text-bone"
+                      }`}
+                      aria-label="Scene menu"
+                      aria-pressed={s.menuOpen}
+                    >
+                      <Icon kind="menu" />
+                    </button>
+                  </div>
+                </div>
+                <p className="mono mt-4 text-[0.55rem] tracking-[0.2em] text-bone-2/70 text-center">
+                  ESC TO CLOSE · 1–8 SCENE SHORTCUTS
+                </p>
+              </div>
+            </nav>
+          </div>
+        </div>
+      )}
     </header>
   );
 }
@@ -289,34 +429,52 @@ export function Dock({ audio, input, world }: Props) {
       className="pointer-events-none fixed bottom-0 left-0 z-40 flex w-full flex-col gap-2 px-5 pb-4 sm:px-8 sm:pb-5"
     >
       <div className="scrim-b pointer-events-none absolute inset-x-0 bottom-0 h-36" />
-      <p aria-live="polite" className="mono relative text-[0.64rem] tracking-[0.18em] text-bone-2">
+      {/* Mobile: simplified score display */}
+      <p className="lg:hidden mono relative text-[0.6rem] tracking-[0.16em] text-bone-2/80 text-center">
+        {s.soundOn ? `♪ ${BEATS[s.scene].audio.caption}` : "♪ Silent — tap speaker in menu"}
+      </p>
+      {/* Desktop: full score display */}
+      <p className="hidden lg:block mono relative text-[0.64rem] tracking-[0.18em] text-bone-2">
         {s.soundOn ? `SCORE · ${BEATS[s.scene].audio.caption.toUpperCase()}` : "SCORE · SILENT — press speaker to listen"}
       </p>
       <div className="pointer-events-auto relative flex flex-wrap items-center gap-2">
-        <button
-          onClick={() => input.scrollToProgress(0.01)}
-          className="tap mono border border-ink-3 bg-ink/50 px-3 py-2 text-[0.64rem] tracking-[0.2em] text-bone-2 uppercase backdrop-blur-[2px] transition-colors hover:border-bone-2 hover:text-bone"
-        >
-          ↑ Dawn
-        </button>
+        {/* Mobile: only Compose CTA (most important action) */}
         <button
           onClick={() => {
             scrollToId("compose");
             audio.ui("open");
           }}
-          className="tap mono border border-amber/40 bg-ink/50 px-3 py-2 text-[0.64rem] tracking-[0.2em] text-amber-2 uppercase transition-colors hover:border-amber hover:bg-amber hover:text-ink"
+          className="tap lg:hidden w-full mono border border-amber/40 bg-ink/50 px-4 py-2.5 text-[0.64rem] tracking-[0.2em] text-amber-2 uppercase transition-colors hover:border-amber hover:bg-amber hover:text-ink"
         >
           Compose your hour ↓
         </button>
-        <button
-          onClick={() => world.current?.toggleGui()}
-          className="tap mono hidden border border-ink-3 bg-ink/50 px-3 py-2 text-[0.64rem] tracking-[0.2em] text-bone-2 uppercase backdrop-blur-[2px] transition-colors hover:border-bone-2 hover:text-bone sm:block"
-        >
-          Rig · G
-        </button>
-        <span className="mono hidden text-[0.6rem] tracking-[0.18em] text-bone-2/60 uppercase sm:inline">
-          {s.quality} · {Math.round(motion.fps)} fps
-        </span>
+        {/* Desktop: all controls */}
+        <div className="hidden lg:flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => input.scrollToProgress(0.01)}
+            className="tap mono border border-ink-3 bg-ink/50 px-3 py-2 text-[0.64rem] tracking-[0.2em] text-bone-2 uppercase backdrop-blur-[2px] transition-colors hover:border-bone-2 hover:text-bone"
+          >
+            ↑ Dawn
+          </button>
+          <button
+            onClick={() => {
+              scrollToId("compose");
+              audio.ui("open");
+            }}
+            className="tap mono border border-amber/40 bg-ink/50 px-3 py-2 text-[0.64rem] tracking-[0.2em] text-amber-2 uppercase transition-colors hover:border-amber hover:bg-amber hover:text-ink"
+          >
+            Compose your hour ↓
+          </button>
+          <button
+            onClick={() => world.current?.toggleGui()}
+            className="tap mono border border-ink-3 bg-ink/50 px-3 py-2 text-[0.64rem] tracking-[0.2em] text-bone-2 uppercase backdrop-blur-[2px] transition-colors hover:border-bone-2 hover:text-bone"
+          >
+            Rig · G
+          </button>
+          <span className="mono text-[0.6rem] tracking-[0.18em] text-bone-2/60 uppercase">
+            {s.quality} · {Math.round(motion.fps)} fps
+          </span>
+        </div>
       </div>
     </div>
   );

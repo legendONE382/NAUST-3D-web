@@ -35,13 +35,18 @@ export class NaustInput {
     const coarse = window.matchMedia("(pointer: coarse)").matches;
     const width = document.documentElement.clientWidth;
     const keyboard = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName ?? "");
-    // Use visual viewport API when available for accurate height on mobile with dynamic toolbars
+    // Use visual viewport API for accurate height on mobile with dynamic toolbars/address bars
     const visualViewport = window.visualViewport;
-    const height = visualViewport
-      ? visualViewport.height
-      : (coarse && this.width === width && keyboard
-        ? this.height
-        : coarse ? (this.probe?.offsetHeight || window.innerHeight) : window.innerHeight);
+    let height: number;
+    if (visualViewport) {
+      height = visualViewport.height;
+    } else if (coarse && this.width === width && keyboard) {
+      height = this.height;
+    } else if (coarse) {
+      height = this.probe?.offsetHeight || window.innerHeight;
+    } else {
+      height = window.innerHeight;
+    }
     if (this.width === width && this.height === height) return;
     this.width = width;
     this.height = height;

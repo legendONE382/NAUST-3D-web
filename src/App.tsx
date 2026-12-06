@@ -5,6 +5,7 @@ import { NaustInput, TRACK_ID, trackPx } from "./lib/input";
 import { NaustWorld } from "./world/NaustWorld";
 import { BEATS } from "./world/story";
 import { boot, getState, motion, setState, track, useStore } from "./lib/store";
+import { initWebVitals } from "./lib/analytics";
 import Preloader from "./components/Preloader";
 import Story from "./components/Story";
 import Manifesto from "./components/Manifesto";
@@ -55,6 +56,16 @@ export default function App() {
       world.update(dt, t);
     };
 
+    // Initialize Core Web Vitals tracking
+    const cleanupVitals = initWebVitals((metric) => {
+      // Could send to analytics endpoint here
+      track("web_vital", {
+        name: metric.name,
+        value: metric.value,
+        rating: metric.rating,
+      });
+    });
+
     if (!worldRef.current && canvasRef.current) {
       try {
         const w = new NaustWorld(canvasRef.current, audio);
@@ -90,6 +101,7 @@ export default function App() {
       input.onFrame = undefined;
       worldRef.current?.dispose();
       worldRef.current = null;
+      cleanupVitals();
     };
   }, [input, audio]);
 
